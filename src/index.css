@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-headline: 'Newsreader', serif;
+  --font-serif: 'Newsreader', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-label: 'Inter', sans-serif;
+
+  --color-surface: #faf9f6;
+  --color-on-surface: #2f3430;
+  --color-on-surface-variant: #5c605c;
+  --color-secondary: #635e59;
+  --color-secondary-dim: #56524d;
+  --color-secondary-container: #e8e1db;
+  --color-tertiary: #645e59;
+  --color-tertiary-container: #fcf2eb;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f4f4f0;
+  --color-surface-container: #edeeea;
+  --color-surface-container-high: #e6e9e4;
+  --color-surface-container-highest: #e0e4de;
+  --color-primary: #5f5e61;
+  --color-primary-dim: #535255;
+  --color-primary-container: #e4e1e6;
+  --color-on-primary: #faf7fb;
+  --color-on-primary-container: #525155;
+  --color-outline: #777c77;
+  --color-outline-variant: #afb3ae;
+  --color-error: #9e422c;
+  --color-error-container: #fe8b70;
+}
+
+.serif-italic {
+  font-family: 'Newsreader', serif;
+  font-style: italic;
+}
+
+.serif-regular {
+  font-family: 'Newsreader', serif;
+}
+
+.glass-header {
+  background: rgba(250, 249, 246, 0.88);
+  backdrop-filter: blur(20px);
+}
+
+.ambient-shadow {
+  box-shadow: 0 10px 40px -10px rgba(47, 52, 48, 0.06);
+}
+
+.scale-98-tactile-press {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.scale-98-tactile-press:active {
+  transform: scale(0.98);
+}
+

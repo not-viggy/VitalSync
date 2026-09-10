@@ -1,0 +1,6 @@
+{
+  "name": "VitalSync",
+  "description": "A wellness, fitness, and nutrition companion with AI mirror physique and form consultation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
