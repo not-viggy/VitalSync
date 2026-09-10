@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   const tabTitles: Record<NavTab, { title: string; subtitle: string }> = {
     dashboard: {
       title: 'Daily Overview',
-      subtitle: `Today's wellness tracking for ${userProfile.fullName}`,
+      subtitle: userProfile.fullName ? `Today's wellness tracking for ${userProfile.fullName}` : "Today's wellness tracking & daily progress",
     },
     nutrition: {
       title: 'Nutrition',
@@ -85,12 +85,12 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           onClick={onOpenOnboarding}
           className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#e4e1e6] hover:bg-[#d6d3d7] transition-all text-xs font-medium text-[#2f3430] scale-98-tactile-press"
-          title="Review Atheneum Profile"
+          title="Review Profile"
         >
           <div className="w-6 h-6 rounded-full bg-[#5f5e61] text-[#faf7fb] flex items-center justify-center text-xs font-semibold uppercase">
-            {userProfile.fullName.charAt(0) || 'J'}
+            {userProfile.fullName?.trim() ? userProfile.fullName.trim().charAt(0) : 'U'}
           </div>
-          <span className="hidden md:inline font-sans">{userProfile.fullName.split(' ')[0]}</span>
+          <span className="hidden md:inline font-sans">{userProfile.fullName?.trim() ? userProfile.fullName.trim().split(' ')[0] : 'Profile'}</span>
           <Sparkles className="w-3.5 h-3.5 text-[#5f5e61]" />
         </button>
       </div>

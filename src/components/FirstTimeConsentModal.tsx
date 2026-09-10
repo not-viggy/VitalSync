@@ -59,7 +59,7 @@ export const FirstTimeConsentModal: React.FC<FirstTimeConsentModalProps> = ({
           </h2>
 
           <p className="text-xs md:text-sm text-[#635e59] leading-relaxed">
-            Before beginning your fitness journey, please review and accept our platform terms, data privacy protections, and medical safety notices.
+            Before beginning your fitness journey, please review and accept our platform terms, data privacy protections, and medical safety notices. Once accepted, you will continue to your profile setup.
           </p>
         </div>
 
@@ -321,7 +321,7 @@ export const FirstTimeConsentModal: React.FC<FirstTimeConsentModalProps> = ({
                 : 'bg-[#e4e1e6] text-[#777c77] cursor-not-allowed opacity-60'
             }`}
           >
-            <span>Accept &amp; Enter VitalSync</span>
+            <span>Accept &amp; Continue</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

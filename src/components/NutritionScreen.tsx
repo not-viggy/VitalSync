@@ -221,56 +221,63 @@ export const NutritionScreen: React.FC<NutritionScreenProps> = ({
         </div>
 
         <div className="space-y-3">
-          {meals.map((meal) => (
-            <div
-              key={meal.id}
-              className="bg-[#ffffff] p-5 rounded-xl ambient-shadow space-y-3 relative group"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#f4f4f0] text-[#55514c]">
-                      {meal.mealType}
-                    </span>
-                    <h4 className="font-serif text-lg md:text-xl text-[#2f3430] font-medium">
-                      {meal.name}
-                    </h4>
-                    <span className="text-xs text-[#777c77] font-sans">
-                      ({meal.cuisine})
-                    </span>
-                  </div>
-                  {meal.scholarlyNote && (
-                    <p className="text-xs text-[#635e59] italic max-w-3xl leading-relaxed">
-                      "{meal.scholarlyNote}"
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <div className="font-serif text-lg text-[#2f3430] font-normal">
-                      {meal.calories} <span className="text-xs font-sans text-[#777c77]">kcal</span>
+          {meals.length === 0 ? (
+            <div className="p-8 text-center bg-[#ffffff] rounded-xl border border-dashed border-[#afb3ae]/30 space-y-2">
+              <p className="text-sm font-medium text-[#2f3430]">No meals logged for today</p>
+              <p className="text-xs text-[#777c77]">Click "+ Log Meal" above to record breakfast, lunch, dinner, or snacks.</p>
+            </div>
+          ) : (
+            meals.map((meal) => (
+              <div
+                key={meal.id}
+                className="bg-[#ffffff] p-5 rounded-xl ambient-shadow space-y-3 relative group"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#f4f4f0] text-[#55514c]">
+                        {meal.mealType}
+                      </span>
+                      <h4 className="font-serif text-lg md:text-xl text-[#2f3430] font-medium">
+                        {meal.name}
+                      </h4>
+                      <span className="text-xs text-[#777c77] font-sans">
+                        ({meal.cuisine})
+                      </span>
                     </div>
-                    <div className="text-[11px] text-[#777c77] space-x-1.5">
-                      <span>P: {meal.protein}g</span>
-                      <span>•</span>
-                      <span>C: {meal.carbs}g</span>
-                      <span>•</span>
-                      <span>F: {meal.fat}g</span>
-                    </div>
+                    {meal.scholarlyNote && (
+                      <p className="text-xs text-[#635e59] italic max-w-3xl leading-relaxed">
+                        "{meal.scholarlyNote}"
+                      </p>
+                    )}
                   </div>
 
-                  <button
-                    onClick={() => onRemoveMeal(meal.id)}
-                    className="text-xs text-[#afb3ae] hover:text-[#9e422c] opacity-0 group-hover:opacity-100 transition-opacity p-1"
-                    title="Remove entry"
-                  >
-                    ×
-                  </button>
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <div className="font-serif text-lg text-[#2f3430] font-normal">
+                        {meal.calories} <span className="text-xs font-sans text-[#777c77]">kcal</span>
+                      </div>
+                      <div className="text-[11px] text-[#777c77] space-x-1.5">
+                        <span>P: {meal.protein}g</span>
+                        <span>•</span>
+                        <span>C: {meal.carbs}g</span>
+                        <span>•</span>
+                        <span>F: {meal.fat}g</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => onRemoveMeal(meal.id)}
+                      className="text-xs text-[#afb3ae] hover:text-[#9e422c] opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                      title="Remove entry"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </section>
 
@@ -281,7 +288,7 @@ export const NutritionScreen: React.FC<NutritionScreenProps> = ({
             Meal Suggestions
           </h3>
           <span className="text-xs text-[#777c77]">
-            Matched to {userProfile.dietary.cuisines.join(', ')} traditions
+            Matched to {userProfile.dietary?.cuisines?.length ? userProfile.dietary.cuisines.join(', ') : 'clean whole-food'} traditions
           </span>
         </div>
 

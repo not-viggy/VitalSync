@@ -80,10 +80,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       {/* Welcome Header */}
       <section className="space-y-2">
         <h2 className="font-serif text-3xl md:text-4xl text-[#2f3430] font-normal leading-tight">
-          Good morning, <span className="italic">{userProfile.fullName.split(' ')[0]}.</span>
+          Good morning{userProfile.fullName?.trim() ? `, ${userProfile.fullName.trim().split(' ')[0]}.` : '.'}
         </h2>
         <p className="text-[#635e59] text-base md:text-lg max-w-2xl leading-relaxed">
-          Daily Goal: <span className="font-medium text-[#2f3430]">"{userProfile.dailyGoal}"</span>. Here is your progress and today's schedule.
+          {userProfile.dailyGoal?.trim() ? (
+            <>Daily Goal: <span className="font-medium text-[#2f3430]">"{userProfile.dailyGoal}"</span>. Here is your progress and today's schedule.</>
+          ) : (
+            <>Welcome to your wellness overview. Here is your daily progress and schedule.</>
+          )}
         </p>
       </section>
 
@@ -132,14 +136,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <div className="space-y-1">
               <div className="flex items-baseline gap-2">
                 <span className="font-serif text-4xl lg:text-5xl text-[#2f3430] tracking-tight">
-                  {userProfile.currentWeightKg.toFixed(1)}
+                  {userProfile.currentWeightKg > 0 ? userProfile.currentWeightKg.toFixed(1) : '--'}
                 </span>
                 <span className="text-sm font-medium text-[#777c77]">kg</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs text-[#2f3430] font-medium">
-                <TrendingDown className="w-3.5 h-3.5 text-[#5f5e61]" />
-                <span>-0.4 kg this week</span>
-                <span className="text-[#777c77] ml-1">· Target {userProfile.targetWeightKg} kg</span>
+                {userProfile.targetWeightKg > 0 ? (
+                  <span>Target: {userProfile.targetWeightKg} kg</span>
+                ) : (
+                  <span className="text-[#777c77]">Target weight not set</span>
+                )}
               </div>
             </div>
           )}
@@ -334,7 +340,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           )}
 
           <div className="space-y-3">
-            {protocols.map((protocol) => {
+            {protocols.length === 0 ? (
+              <div className="p-8 text-center bg-[#ffffff] rounded-xl border border-dashed border-[#afb3ae]/30 space-y-2">
+                <p className="text-sm font-medium text-[#2f3430]">No daily habits created yet</p>
+                <p className="text-xs text-[#777c77]">Click "+ Add Habit" above to build your daily routine.</p>
+              </div>
+            ) : (
+              protocols.map((protocol) => {
               const categoryColors: Record<string, string> = {
                 hydration: 'bg-[#e4e1e6] text-[#525155]',
                 movement: 'bg-[#e8e1db] text-[#423f3a]',
@@ -391,7 +403,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   </span>
                 </div>
               );
-            })}
+            })
+          )}
           </div>
         </div>
 
@@ -418,22 +431,28 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 {workout.title}
               </h4>
               <p className="text-xs text-[#635e59]">
-                Tailored for available equipment: Dumbbells, Pull-up Bar &amp; Treadmill.
+                Log exercises, customize sets, and track your daily movements.
               </p>
             </div>
 
             <div className="space-y-2.5 pt-2 border-t border-[#afb3ae]/10">
-              {workout.exercises.slice(0, 3).map((ex) => (
-                <div key={ex.id} className="flex items-center justify-between text-xs py-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5f5e61]" />
-                    <span className="text-[#2f3430] font-medium">{ex.name}</span>
+              {workout.exercises.length === 0 ? (
+                <p className="text-xs text-[#777c77] py-2 text-center">
+                  No exercises logged for today yet.
+                </p>
+              ) : (
+                workout.exercises.slice(0, 3).map((ex) => (
+                  <div key={ex.id} className="flex items-center justify-between text-xs py-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#5f5e61]" />
+                      <span className="text-[#2f3430] font-medium">{ex.name}</span>
+                    </div>
+                    <span className="text-[#777c77] font-mono">
+                      {ex.sets.filter((s) => s.completed).length}/{ex.sets.length} sets
+                    </span>
                   </div>
-                  <span className="text-[#777c77] font-mono">
-                    {ex.sets.filter((s) => s.completed).length}/{ex.sets.length} sets
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
             <button

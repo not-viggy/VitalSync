@@ -243,7 +243,7 @@ export const FitnessScreen: React.FC<FitnessScreenProps> = ({
                     </span>
                     <span>•</span>
                     <span className="truncate max-w-md italic">
-                      "{latestConsultation.summaryHeadline}"
+                      "{latestConsultation.headline}"
                     </span>
                   </div>
                 )}
@@ -314,7 +314,23 @@ export const FitnessScreen: React.FC<FitnessScreenProps> = ({
 
             {/* Exercise Items List */}
             <div className="space-y-8">
-              {workout.exercises.map((exercise, exIndex) => (
+              {workout.exercises.length === 0 ? (
+                <div className="p-8 text-center rounded-2xl bg-[#f4f4f0]/60 border border-dashed border-[#afb3ae]/30 space-y-3">
+                  <p className="text-sm font-medium text-[#2f3430]">No exercises recorded for this session yet</p>
+                  <p className="text-xs text-[#635e59] max-w-md mx-auto">
+                    Take a mirror photo in the Mirror AI Consultation tab to receive customized movement prescriptions based on your posture and equipment inventory.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab('consultation')}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#5f5e61] text-[#faf7fb] text-xs font-semibold rounded-xl hover:bg-[#525154] transition-colors"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Open Mirror AI Consultation</span>
+                  </button>
+                </div>
+              ) : (
+                workout.exercises.map((exercise, exIndex) => (
                 <div key={exercise.id} className="space-y-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="space-y-0.5">
@@ -422,7 +438,8 @@ export const FitnessScreen: React.FC<FitnessScreenProps> = ({
                     </table>
                   </div>
                 </div>
-              ))}
+              ))
+            )}
             </div>
           </section>
 

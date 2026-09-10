@@ -94,8 +94,21 @@ export default function App() {
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalTabType>('privacy');
 
-  // UI Navigation states
-  const [viewMode, setViewMode] = useState<'app' | 'onboarding'>('app');
+  // UI Navigation states: default to onboarding if not yet completed
+  const [viewMode, setViewMode] = useState<'app' | 'onboarding'>(() => {
+    try {
+      const saved = localStorage.getItem('vitalsync_profile');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.onboardingCompleted) {
+          return 'app';
+        }
+      }
+      return 'onboarding';
+    } catch {
+      return 'onboarding';
+    }
+  });
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -151,6 +164,10 @@ export default function App() {
       localStorage.setItem('vitalsync_legal_agreed_at', timestamp);
     } catch (e) {
       console.warn('LocalStorage legal consent save failed', e);
+    }
+    // Continue directly to the original welcome page where user info is requested
+    if (!userProfile.onboardingCompleted) {
+      setViewMode('onboarding');
     }
   };
 
@@ -239,32 +256,56 @@ export default function App() {
   };
 
   const handleResetData = () => {
-    if (window.confirm('Reset all records and return to default configuration?')) {
+    if (window.confirm('Reset all records and return to initial setup?')) {
       setUserProfile(INITIAL_USER_PROFILE);
       setProtocols(INITIAL_PROTOCOLS);
       setMeals(INITIAL_MEALS);
       setWorkout(INITIAL_WORKOUT);
       setConsultations([]);
       localStorage.clear();
-      // Keep consent logged or allow re-prompting
+      // Reset consent and onboarding state
       setLegalAgreedAt(null);
       setShowFirstTimeConsent(true);
+      setViewMode('onboarding');
     }
   };
 
-  // If user navigated to onboarding view
+  // If user navigated to onboarding / welcome view
   if (viewMode === 'onboarding') {
     return (
       <>
         <OnboardingScreen
           userProfile={userProfile}
           onSave={(updated) => {
-            setUserProfile(updated);
+            const completedProfile = { ...updated, onboardingCompleted: true };
+            setUserProfile(completedProfile);
+            try {
+              localStorage.setItem('vitalsync_profile', JSON.stringify(completedProfile));
+            } catch (e) {
+              console.warn(e);
+            }
             setViewMode('app');
           }}
-          onSkipToDashboard={() => setViewMode('app')}
+          onSkipToDashboard={() => {
+            const completedProfile = { ...userProfile, onboardingCompleted: true };
+            setUserProfile(completedProfile);
+            try {
+              localStorage.setItem('vitalsync_profile', JSON.stringify(completedProfile));
+            } catch (e) {
+              console.warn(e);
+            }
+            setViewMode('app');
+          }}
           onOpenLegal={handleOpenLegalModal}
         />
+
+        {/* Mandatory First-Time Legal & Medical Consent Dialog */}
+        <FirstTimeConsentModal
+          isOpen={showFirstTimeConsent}
+          onAccept={handleAcceptLegal}
+          onOpenPolicyDocument={(tab) => handleOpenLegalModal(tab)}
+        />
+
         {/* Legal Viewer Modal */}
         <LegalModal
           isOpen={legalModalOpen}

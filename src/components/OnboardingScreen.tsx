@@ -20,17 +20,34 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onClose,
   onOpenLegal,
 }) => {
-  const [fullName, setFullName] = useState(userProfile.fullName);
-  const [dailyGoal, setDailyGoal] = useState(userProfile.dailyGoal);
-  const [currentWeight, setCurrentWeight] = useState(userProfile.currentWeightKg.toString());
-  const [targetWeight, setTargetWeight] = useState(userProfile.targetWeightKg.toString());
-  const [heightCm, setHeightCm] = useState(userProfile.heightCm.toString());
+  const [fullName, setFullName] = useState(userProfile.fullName || '');
+  const [dailyGoal, setDailyGoal] = useState(userProfile.dailyGoal || '');
+  const [currentWeight, setCurrentWeight] = useState(
+    userProfile.currentWeightKg > 0 ? userProfile.currentWeightKg.toString() : ''
+  );
+  const [targetWeight, setTargetWeight] = useState(
+    userProfile.targetWeightKg > 0 ? userProfile.targetWeightKg.toString() : ''
+  );
+  const [heightCm, setHeightCm] = useState(
+    userProfile.heightCm > 0 ? userProfile.heightCm.toString() : ''
+  );
 
-  const [dietary, setDietary] = useState<DietaryPreferences>({ ...userProfile.dietary });
-  const [equipment, setEquipment] = useState<EquipmentInventory>({ ...userProfile.equipment });
+  const [dietary, setDietary] = useState<DietaryPreferences>({
+    vegan: userProfile.dietary?.vegan || false,
+    halal: userProfile.dietary?.halal || false,
+    noBeef: userProfile.dietary?.noBeef || false,
+    cuisines: userProfile.dietary?.cuisines || [],
+  });
+  const [equipment, setEquipment] = useState<EquipmentInventory>({
+    gym: userProfile.equipment?.gym || false,
+    treadmill: userProfile.equipment?.treadmill || false,
+    dumbbells: userProfile.equipment?.dumbbells || false,
+    pullUpBar: userProfile.equipment?.pullUpBar || false,
+    bodyweight: userProfile.equipment?.bodyweight || false,
+  });
   
   const [previewImage, setPreviewImage] = useState<string | null>(
-    userProfile.physiquePhotos[0]?.imageUrl || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=1200&auto=format&fit=crop'
+    userProfile.physiquePhotos[0]?.imageUrl || null
   );
   const [imageUploaded, setImageUploaded] = useState(userProfile.physiquePhotos.length > 0);
   const [dragActive, setDragActive] = useState(false);
@@ -89,11 +106,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
     e.preventDefault();
     const updated: UserProfile = {
       ...userProfile,
-      fullName: fullName.trim() || 'Julian Barnes',
-      dailyGoal: dailyGoal.trim() || 'Consistency over intensity',
-      currentWeightKg: parseFloat(currentWeight) || 72.4,
-      targetWeightKg: parseFloat(targetWeight) || 70.8,
-      heightCm: parseFloat(heightCm) || 178,
+      fullName: fullName.trim() || 'Member',
+      dailyGoal: dailyGoal.trim() || 'Daily Health & Consistency',
+      currentWeightKg: parseFloat(currentWeight) || 0,
+      targetWeightKg: parseFloat(targetWeight) || 0,
+      heightCm: parseFloat(heightCm) || 0,
       dietary,
       equipment,
       onboardingCompleted: true,
@@ -103,8 +120,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               id: `doc-${Date.now()}`,
               date: new Date().toISOString().split('T')[0],
               imageUrl: previewImage,
-              notes: 'Baseline physical assessment at Atheneum matriculation.',
-              weightKg: parseFloat(currentWeight) || 72.4,
+              notes: 'Baseline physical assessment.',
+              weightKg: parseFloat(currentWeight) || 0,
             },
             ...userProfile.physiquePhotos.filter((p) => p.imageUrl !== previewImage),
           ]
@@ -120,7 +137,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         <div className="font-serif italic text-2xl text-[#292524] tracking-tight flex items-center gap-2">
           <span>VitalSync</span>
           <span className="text-[10px] font-sans not-italic uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#e8e1db] text-[#55514c] font-medium">
-            Atheneum
+            Welcome
           </span>
         </div>
         
@@ -174,7 +191,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Julian Barnes"
+                    placeholder="e.g. Alex Morgan"
                     className="w-full bg-[#f4f4f0] border-none rounded-xl p-4 focus:ring-1 focus:ring-[#5f5e61] focus:bg-[#ffffff] text-[#2f3430] placeholder:text-[#afb3ae]/60 transition-colors"
                     required
                   />
@@ -187,7 +204,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     type="text"
                     value={dailyGoal}
                     onChange={(e) => setDailyGoal(e.target.value)}
-                    placeholder="Consistency over intensity"
+                    placeholder="e.g. Consistency over intensity"
                     className="w-full bg-[#f4f4f0] border-none rounded-xl p-4 focus:ring-1 focus:ring-[#5f5e61] focus:bg-[#ffffff] text-[#2f3430] placeholder:text-[#afb3ae]/60 transition-colors"
                     required
                   />
@@ -204,7 +221,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       step="0.1"
                       value={currentWeight}
                       onChange={(e) => setCurrentWeight(e.target.value)}
-                      placeholder="72.4"
+                      placeholder="e.g. 72.5"
                       className="w-full bg-[#f4f4f0] border-none rounded-xl p-3 pr-8 focus:ring-1 focus:ring-[#5f5e61] focus:bg-[#ffffff] text-[#2f3430] text-sm"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#777c77]">kg</span>
@@ -218,7 +235,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       step="0.1"
                       value={targetWeight}
                       onChange={(e) => setTargetWeight(e.target.value)}
-                      placeholder="70.8"
+                      placeholder="e.g. 70.0"
                       className="w-full bg-[#f4f4f0] border-none rounded-xl p-3 pr-8 focus:ring-1 focus:ring-[#5f5e61] focus:bg-[#ffffff] text-[#2f3430] text-sm"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#777c77]">kg</span>
@@ -231,7 +248,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       type="number"
                       value={heightCm}
                       onChange={(e) => setHeightCm(e.target.value)}
-                      placeholder="178"
+                      placeholder="e.g. 178"
                       className="w-full bg-[#f4f4f0] border-none rounded-xl p-3 pr-8 focus:ring-1 focus:ring-[#5f5e61] focus:bg-[#ffffff] text-[#2f3430] text-sm"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#777c77]">cm</span>
@@ -525,7 +542,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                 type="submit"
                 className="w-full md:w-auto px-10 py-4 bg-gradient-to-br from-[#5f5e61] to-[#535255] text-[#faf7fb] font-sans font-semibold rounded-xl scale-98-tactile-press hover:opacity-95 shadow-sm transition-all"
               >
-                Save Profile
+                Complete Profile &amp; Enter VitalSync
               </button>
             </div>
           </form>
