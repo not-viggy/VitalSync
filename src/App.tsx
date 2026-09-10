@@ -17,12 +17,13 @@ import { Sidebar, NavTab } from './components/Sidebar';
 import { Header } from './components/Header';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { DashboardScreen } from './components/DashboardScreen';
-import { ConsultationScreen } from './components/ConsultationScreen';
 import { NutritionScreen } from './components/NutritionScreen';
 import { FitnessScreen } from './components/FitnessScreen';
 import { SettingsScreen } from './components/SettingsScreen';
-import { PrivacyModal } from './components/PrivacyModal';
+import { LegalModal } from './components/LegalModal';
+import { FirstTimeConsentModal } from './components/FirstTimeConsentModal';
 import { ExportModal } from './components/ExportModal';
+import { LegalTabType } from './data/legalPolicies';
 
 export default function App() {
   // Local persistence states
@@ -71,11 +72,32 @@ export default function App() {
     }
   });
 
+  // Mandatory Legal Compliance & First-time Agreement State
+  const [legalAgreedAt, setLegalAgreedAt] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('vitalsync_legal_agreed_at');
+    } catch {
+      return null;
+    }
+  });
+
+  const [showFirstTimeConsent, setShowFirstTimeConsent] = useState<boolean>(() => {
+    try {
+      const agreed = localStorage.getItem('vitalsync_legal_agreed');
+      return agreed !== 'true';
+    } catch {
+      return true;
+    }
+  });
+
+  // Legal Modal Viewer state
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<LegalTabType>('privacy');
+
   // UI Navigation states
   const [viewMode, setViewMode] = useState<'app' | 'onboarding'>('app');
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
   // Sync state changes to local storage
@@ -119,6 +141,24 @@ export default function App() {
     }
   }, [consultations]);
 
+  // Legal Acceptance Handler
+  const handleAcceptLegal = () => {
+    const timestamp = new Date().toISOString();
+    setLegalAgreedAt(timestamp);
+    setShowFirstTimeConsent(false);
+    try {
+      localStorage.setItem('vitalsync_legal_agreed', 'true');
+      localStorage.setItem('vitalsync_legal_agreed_at', timestamp);
+    } catch (e) {
+      console.warn('LocalStorage legal consent save failed', e);
+    }
+  };
+
+  const handleOpenLegalModal = (tab: LegalTabType = 'privacy') => {
+    setLegalModalTab(tab);
+    setLegalModalOpen(true);
+  };
+
   // Protocol toggle handler
   const handleToggleProtocol = (id: string) => {
     setProtocols((prev) =>
@@ -133,7 +173,7 @@ export default function App() {
     const newP: DailyProtocolItem = {
       id: `p-${Date.now()}`,
       title,
-      description: 'Self-directed behavioral stimulus logged in Atheneum daily records.',
+      description: 'Daily healthy habit and wellness routine.',
       category,
       completed: false,
       timeEstimate: '15 min',
@@ -206,20 +246,32 @@ export default function App() {
       setWorkout(INITIAL_WORKOUT);
       setConsultations([]);
       localStorage.clear();
+      // Keep consent logged or allow re-prompting
+      setLegalAgreedAt(null);
+      setShowFirstTimeConsent(true);
     }
   };
 
   // If user navigated to onboarding view
   if (viewMode === 'onboarding') {
     return (
-      <OnboardingScreen
-        userProfile={userProfile}
-        onSave={(updated) => {
-          setUserProfile(updated);
-          setViewMode('app');
-        }}
-        onSkipToDashboard={() => setViewMode('app')}
-      />
+      <>
+        <OnboardingScreen
+          userProfile={userProfile}
+          onSave={(updated) => {
+            setUserProfile(updated);
+            setViewMode('app');
+          }}
+          onSkipToDashboard={() => setViewMode('app')}
+          onOpenLegal={handleOpenLegalModal}
+        />
+        {/* Legal Viewer Modal */}
+        <LegalModal
+          isOpen={legalModalOpen}
+          initialTab={legalModalTab}
+          onClose={() => setLegalModalOpen(false)}
+        />
+      </>
     );
   }
 
@@ -233,7 +285,7 @@ export default function App() {
             setActiveTab(tab);
           }}
           onExportClick={() => setExportOpen(true)}
-          onPrivacyClick={() => setPrivacyOpen(true)}
+          onPrivacyClick={() => handleOpenLegalModal('privacy')}
           onOpenOnboarding={() => setViewMode('onboarding')}
         />
       </div>
@@ -253,7 +305,7 @@ export default function App() {
                 setMobileMenuOpen(false);
               }}
               onPrivacyClick={() => {
-                setPrivacyOpen(true);
+                handleOpenLegalModal('privacy');
                 setMobileMenuOpen(false);
               }}
               onOpenOnboarding={() => {
@@ -318,14 +370,29 @@ export default function App() {
               onSaveProfile={(updated) => setUserProfile(updated)}
               onExportData={() => setExportOpen(true)}
               onResetData={handleResetData}
-              onOpenPrivacyCharter={() => setPrivacyOpen(true)}
+              onOpenLegal={handleOpenLegalModal}
+              legalAgreedAt={legalAgreedAt}
+              onReopenConsent={() => setShowFirstTimeConsent(true)}
             />
           )}
         </main>
       </div>
 
-      {/* Modals */}
-      <PrivacyModal isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      {/* Mandatory First-Time Legal & Medical Consent Dialog */}
+      <FirstTimeConsentModal
+        isOpen={showFirstTimeConsent}
+        onAccept={handleAcceptLegal}
+        onOpenPolicyDocument={(tab) => handleOpenLegalModal(tab)}
+      />
+
+      {/* Comprehensive Legal Documents Viewer Modal */}
+      <LegalModal
+        isOpen={legalModalOpen}
+        initialTab={legalModalTab}
+        onClose={() => setLegalModalOpen(false)}
+      />
+
+      {/* Export Data Modal */}
       <ExportModal
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}

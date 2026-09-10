@@ -15,15 +15,24 @@ import {
   Minus, 
   UserCheck,
   Sparkles,
-  Check
+  Check,
+  Shield,
+  FileText,
+  Cookie,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink
 } from 'lucide-react';
+import { LegalTabType } from '../data/legalPolicies';
 
 interface SettingsScreenProps {
   userProfile: UserProfile;
   onSaveProfile: (updated: UserProfile) => void;
   onExportData: () => void;
   onResetData: () => void;
-  onOpenPrivacyCharter: () => void;
+  onOpenLegal: (tab?: LegalTabType) => void;
+  legalAgreedAt?: string | null;
+  onReopenConsent?: () => void;
 }
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
@@ -31,7 +40,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onSaveProfile,
   onExportData,
   onResetData,
-  onOpenPrivacyCharter,
+  onOpenLegal,
+  legalAgreedAt,
+  onReopenConsent,
 }) => {
   const [profile, setProfile] = useState<UserProfile>({ ...userProfile });
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -416,41 +427,152 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </div>
       </section>
 
-      {/* Data Management & Privacy */}
-      <section className="bg-[#f4f4f0] p-6 md:p-8 rounded-2xl space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#777c77]">
-          <ShieldCheck className="w-4 h-4 text-[#5f5e61]" />
-          <span>Local Data Storage &amp; Privacy</span>
+      {/* Legal, Privacy & Compliance Section */}
+      <section className="bg-[#ffffff] border border-[#afb3ae]/20 p-6 md:p-8 rounded-2xl ambient-shadow space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#afb3ae]/15 pb-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#777c77]">
+              <ShieldCheck className="w-4 h-4 text-[#5f5e61]" />
+              <span>Legal, Privacy &amp; Compliance Center</span>
+            </div>
+            <h3 className="font-serif text-2xl text-[#2f3430] font-normal">
+              Platform Terms &amp; Medical Disclosures
+            </h3>
+            <p className="text-xs text-[#635e59] max-w-2xl leading-relaxed">
+              Review our commitments to local data sovereignty, zero commercial tracking, and physical safety standards.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {legalAgreedAt ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#e6e9e4] text-[#2f3430] border border-[#afb3ae]/20">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#55514c]" />
+                <span>Agreed: {new Date(legalAgreedAt).toLocaleDateString()}</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#f4f4f0] text-[#777c77]">
+                <span>Status: Active Session</span>
+              </span>
+            )}
+          </div>
         </div>
 
-        <p className="text-xs text-[#635e59] max-w-2xl leading-relaxed">
-          Your personal weight logs, meals, workouts, and physique photos are stored locally on your device. Your information is never sold, tracked across sessions, or shared with third-party advertisers.
-        </p>
+        {/* 4 Interactive Document Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 1. Privacy Policy */}
+          <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#afb3ae]/20 space-y-3 flex flex-col justify-between hover:border-[#5f5e61]/40 transition-colors">
+            <div className="space-y-1.5">
+              <div className="p-2 w-fit rounded-lg bg-[#ffffff] text-[#2f3430] shadow-2xs">
+                <Shield className="w-4 h-4 text-[#5f5e61]" />
+              </div>
+              <h4 className="font-serif text-base text-[#2f3430] font-medium">Privacy Policy</h4>
+              <p className="text-[11px] text-[#635e59] leading-relaxed">
+                Local-first data storage, zero ad-trackers, and immediate deletion rights.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="w-full py-2 px-3 bg-[#ffffff] hover:bg-[#f4f4f0] border border-[#afb3ae]/30 text-[#2f3430] text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1"
+            >
+              <span>View Policy</span>
+              <ExternalLink className="w-3 h-3 text-[#777c77]" />
+            </button>
+          </div>
 
-        <div className="pt-2 flex flex-wrap gap-4">
-          <button
-            type="button"
-            onClick={onExportData}
-            className="px-5 py-2.5 bg-[#ffffff] border border-[#afb3ae]/30 text-[#2f3430] text-xs font-medium rounded-xl hover:bg-[#faf9f6] flex items-center gap-2 transition-all scale-98-tactile-press"
-          >
-            <Download className="w-4 h-4" />
-            <span>Export Data (JSON)</span>
-          </button>
+          {/* 2. Terms and Conditions */}
+          <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#afb3ae]/20 space-y-3 flex flex-col justify-between hover:border-[#5f5e61]/40 transition-colors">
+            <div className="space-y-1.5">
+              <div className="p-2 w-fit rounded-lg bg-[#ffffff] text-[#2f3430] shadow-2xs">
+                <FileText className="w-4 h-4 text-[#5f5e61]" />
+              </div>
+              <h4 className="font-serif text-base text-[#2f3430] font-medium">Terms of Use</h4>
+              <p className="text-[11px] text-[#635e59] leading-relaxed">
+                Personal use guidelines, community free quotas, and acceptable conduct.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="w-full py-2 px-3 bg-[#ffffff] hover:bg-[#f4f4f0] border border-[#afb3ae]/30 text-[#2f3430] text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1"
+            >
+              <span>View Terms</span>
+              <ExternalLink className="w-3 h-3 text-[#777c77]" />
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={onOpenPrivacyCharter}
-            className="px-5 py-2.5 bg-[#e4e1e6] text-[#2f3430] text-xs font-medium rounded-xl hover:bg-[#d6d3d7] transition-all"
-          >
-            Privacy Details
-          </button>
+          {/* 3. Cookie & Storage Policy */}
+          <div className="p-4 rounded-xl bg-[#faf9f6] border border-[#afb3ae]/20 space-y-3 flex flex-col justify-between hover:border-[#5f5e61]/40 transition-colors">
+            <div className="space-y-1.5">
+              <div className="p-2 w-fit rounded-lg bg-[#ffffff] text-[#2f3430] shadow-2xs">
+                <Cookie className="w-4 h-4 text-[#5f5e61]" />
+              </div>
+              <h4 className="font-serif text-base text-[#2f3430] font-medium">Cookie &amp; Storage</h4>
+              <p className="text-[11px] text-[#635e59] leading-relaxed">
+                Essential HTML5 LocalStorage operations without marketing tracking.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('cookies')}
+              className="w-full py-2 px-3 bg-[#ffffff] hover:bg-[#f4f4f0] border border-[#afb3ae]/30 text-[#2f3430] text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1"
+            >
+              <span>View Policy</span>
+              <ExternalLink className="w-3 h-3 text-[#777c77]" />
+            </button>
+          </div>
+
+          {/* 4. Health & Medical Disclaimer */}
+          <div className="p-4 rounded-xl bg-[#fffdfa] border border-[#f5c66b]/40 space-y-3 flex flex-col justify-between hover:border-[#f5c66b] transition-colors">
+            <div className="space-y-1.5">
+              <div className="p-2 w-fit rounded-lg bg-[#ffffff] text-[#e08900] shadow-2xs border border-[#f5c66b]/30">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <h4 className="font-serif text-base text-[#7a5200] font-medium">Medical Disclaimer</h4>
+              <p className="text-[11px] text-[#855e0a] leading-relaxed">
+                Non-clinical advisory: AI insights are informational; consult a doctor.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('disclaimer')}
+              className="w-full py-2 px-3 bg-[#ffffff] hover:bg-[#fff9ed] border border-[#f5c66b]/40 text-[#7a5200] text-xs font-medium rounded-lg transition-all flex items-center justify-center gap-1"
+            >
+              <span>View Disclaimer</span>
+              <ExternalLink className="w-3 h-3 text-[#a06f00]" />
+            </button>
+          </div>
+        </div>
+
+        {/* Data Tools: Export, Reset, Re-consent */}
+        <div className="pt-4 border-t border-[#afb3ae]/15 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onExportData}
+              className="px-5 py-2.5 bg-[#ffffff] border border-[#afb3ae]/30 text-[#2f3430] text-xs font-medium rounded-xl hover:bg-[#faf9f6] flex items-center gap-2 transition-all scale-98-tactile-press"
+            >
+              <Download className="w-4 h-4" />
+              <span>Export Complete Data (JSON)</span>
+            </button>
+
+            {onReopenConsent && (
+              <button
+                type="button"
+                onClick={onReopenConsent}
+                className="px-4 py-2.5 bg-[#f4f4f0] text-[#55514c] hover:text-[#2f3430] text-xs font-medium rounded-xl hover:bg-[#edeeea] transition-all"
+              >
+                Re-review Consent Agreement
+              </button>
+            )}
+          </div>
 
           <button
             type="button"
             onClick={onResetData}
-            className="px-4 py-2.5 text-xs text-[#9e422c] hover:bg-[#fe8b70]/20 rounded-xl transition-colors"
+            className="px-4 py-2.5 text-xs text-[#9e422c] hover:bg-[#fe8b70]/20 rounded-xl transition-colors font-medium"
           >
-            Reset All Data
+            Reset All Local Data
           </button>
         </div>
       </section>

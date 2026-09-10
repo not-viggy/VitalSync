@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { UserProfile, DietaryPreferences, EquipmentInventory } from '../types';
-import { Building2, Activity, Dumbbell, Minus, UserCheck, Camera, Check, Sparkles } from 'lucide-react';
+import { Building2, Activity, Dumbbell, Minus, UserCheck, Camera, Check, Sparkles, ShieldCheck } from 'lucide-react';
+import { LegalTabType } from '../data/legalPolicies';
 
 interface OnboardingScreenProps {
   userProfile: UserProfile;
@@ -8,6 +9,7 @@ interface OnboardingScreenProps {
   onSkipToDashboard?: () => void;
   isModalOrEdit?: boolean;
   onClose?: () => void;
+  onOpenLegal?: (tab?: LegalTabType) => void;
 }
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
@@ -16,6 +18,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   onSkipToDashboard,
   isModalOrEdit = false,
   onClose,
+  onOpenLegal,
 }) => {
   const [fullName, setFullName] = useState(userProfile.fullName);
   const [dailyGoal, setDailyGoal] = useState(userProfile.dailyGoal);
@@ -471,9 +474,53 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
 
             {/* Footer Action */}
             <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-6">
-              <p className="text-xs text-[#777c77] font-sans max-w-[240px]">
-                Your health and fitness data is stored locally in your browser and never sold.
-              </p>
+              <div className="text-xs text-[#777c77] font-sans max-w-sm leading-relaxed space-y-1">
+                <p>
+                  By saving your profile, you confirm your agreement to our{' '}
+                  {onOpenLegal ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal('terms')}
+                        className="underline text-[#5f5e61] hover:text-[#2f3430]"
+                      >
+                        Terms
+                      </button>
+                      ,{' '}
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal('privacy')}
+                        className="underline text-[#5f5e61] hover:text-[#2f3430]"
+                      >
+                        Privacy Policy
+                      </button>
+                      ,{' '}
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal('cookies')}
+                        className="underline text-[#5f5e61] hover:text-[#2f3430]"
+                      >
+                        Cookie Policy
+                      </button>
+                      , and{' '}
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal('disclaimer')}
+                        className="underline text-[#5f5e61] hover:text-[#2f3430]"
+                      >
+                        Medical Disclaimer
+                      </button>
+                    </>
+                  ) : (
+                    <span>Terms, Privacy, Cookies, and Medical Disclaimers</span>
+                  )}
+                  .
+                </p>
+                <p className="text-[11px] text-[#afb3ae]">
+                  All health and fitness records are stored locally in your browser.
+                </p>
+              </div>
+
               <button
                 type="submit"
                 className="w-full md:w-auto px-10 py-4 bg-gradient-to-br from-[#5f5e61] to-[#535255] text-[#faf7fb] font-sans font-semibold rounded-xl scale-98-tactile-press hover:opacity-95 shadow-sm transition-all"
